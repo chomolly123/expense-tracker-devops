@@ -11,10 +11,8 @@ pipeline {
         stage('2. Run Unit Tests') {
             steps {
                 sh '''
-                    python3 -m venv venv
-                    . venv/bin/activate
-                    pip install -q -r requirements.txt
-                    pytest
+                    docker run --rm -v "$WORKSPACE":/app -w /app python:3.11-slim \
+                    bash -c "pip install -q -r requirements.txt && pytest"
                 '''
             }
         }
