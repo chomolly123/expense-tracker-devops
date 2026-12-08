@@ -8,18 +8,15 @@ pipeline {
             }
         }
 
-        stage('2. Run Unit Tests') {
+        stage('2. Build Docker Image') {
             steps {
-                sh '''
-                    docker run --rm -v "$WORKSPACE":/app -w /app python:3.11-slim \
-                    bash -c "pip install -q -r requirements.txt && pytest"
-                '''
+                sh 'docker build -t expense-tracker-api:${BUILD_NUMBER} .'
             }
         }
 
-        stage('3. Build Docker Image') {
+        stage('3. Run Unit Tests') {
             steps {
-                sh 'docker build -t expense-tracker-api:${BUILD_NUMBER} .'
+                sh 'docker run --rm -v "$WORKSPACE/test_app.py":/app/test_app.py expense-tracker-api:${BUILD_NUMBER} pytest'
             }
         }
 
